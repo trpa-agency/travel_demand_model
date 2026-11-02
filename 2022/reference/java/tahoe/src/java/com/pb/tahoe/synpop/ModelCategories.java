@@ -74,7 +74,7 @@ public class ModelCategories {
         //These are used to make sure that the marginals reflect the actual
         //values.  Since the last category is '4+' we have to pick a value
         //that best represents 4+.  This might change.
-        return new float[] {1.0f, 2.0f, 3.0f, 4.8f};
+        return new float[] {1.0f, 2.0f, 3.0f, 4.64f};
     }
 
     public static String[] getSizeLabels () {
@@ -113,7 +113,7 @@ public class ModelCategories {
         //These are used to make sure that the marginals reflect the actual
         //values.  Since the last category is '3+' we have to pick a value
         //that best represents 3+.  This might change.
-        return new float[] {0.0f, 1.0f, 2.0f, 4.1f };
+        return new float[] {0.0f, 1.0f, 2.0f, 3.08f };
     }
 
     public static String[] getWorkerLabels() {
