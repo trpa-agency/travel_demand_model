@@ -23,6 +23,7 @@ import com.pb.tahoe.structures.PatternType;
 import com.pb.tahoe.structures.PersonType;
 import com.pb.tahoe.synpop.HH;
 import com.pb.tahoe.synpop.ModelCategories;
+import com.pb.tahoe.out_of_region_worker.OutOfRegionWorkerModel;
 import org.apache.log4j.Logger;
 
 import java.io.File;
@@ -187,6 +188,7 @@ public class DataWriter {
 	    tableHeadings.add(PERSONID_FIELD);
 	    tableHeadings.add(PERSONTYPE_FIELD);
 	    tableHeadings.add(PATTERN_FIELD);
+        tableHeadings.add(OutOfRegionWorkerModel.PERSON_FIELD);
         float[][] tableData = new float[numOfPersons][tableHeadings.size()];
         String[] patternDescriptionColumn = new String[numOfPersons];
         String[] personDescriptionColumn = new String[numOfPersons];
@@ -202,6 +204,7 @@ public class DataWriter {
 
         for(int h=0; h< hhTable.getColumnLabels().length; h++){
             String label = hhTable.getColumnLabels()[h];
+            if (label.startsWith(OutOfRegionWorkerModel.PATTERN_COUNT_PREFIX)) continue;
             if(label.contains("_" + PersonType.FULL_TIME))
                 patternHeaders[0].add(label);
             else if (label.contains("_" + PersonType.PART_TIME))
@@ -255,11 +258,24 @@ public class DataWriter {
             for(int pt=0; pt<PersonType.TYPES; pt++){
                 if(nPersonsOfPersonTypeInHH[pt]>0) {     //figure out their pattern
                     int personType = pt+1;
+                    int outsideWritten = 0;
                     for(int l=0; l<patternHeaders[pt].size(); l++) { //loop thru the pattern headers until you find a pattern for everyone
                         if(patternFrequency[pt][l] > 0) {   //someone must have chosen this pattern - was it everybody?
                             short patternType = PatternType.getPatternType(patternHeaders[pt].get(l));
+                            String outsideColumn = OutOfRegionWorkerModel.patternCountColumn(patternHeaders[pt].get(l));
+                            int outsideCount = hhTable.getColumnPosition(outsideColumn) > 0
+                                    ? (int) hhTable.getValueAt(i, outsideColumn) : 0;
+                            if (outsideCount < 0 || outsideCount > patternFrequency[pt][l]
+                                    || (outsideCount > 0 && (personType > PersonType.WORKER_P
+                                    || patternType == PatternType.WORK_1 || patternType == PatternType.WORK_2
+                                    || patternType == PatternType.SCHOOL_WORK))) {
+                                logger.error("Invalid outside-region pattern count for household " + hhID + ".");
+                                throw new IllegalStateException("Invalid outside-region person pattern.");
+                            }
                             for(int pf=1; pf<=patternFrequency[pt][l];pf++){
-                                tableData[rowPointer]=new float[]{hhID, personID, personType, patternType};
+                                int outside = pf <= outsideCount ? 1 : 0;
+                                outsideWritten += outside;
+                                tableData[rowPointer]=new float[]{hhID, personID, personType, patternType, outside};
                                 patternDescriptionColumn[rowPointer] = PatternType.getDescription(patternType);
                                 personDescriptionColumn[rowPointer] = PersonType.getDescription((short)personType);
                                 rowPointer++;
@@ -267,6 +283,13 @@ public class DataWriter {
 
                             }
                         }
+                    }
+                    String countColumn = personType == PersonType.WORKER_F ? OutOfRegionWorkerModel.FULL_TIME_COUNT
+                            : personType == PersonType.WORKER_P ? OutOfRegionWorkerModel.PART_TIME_COUNT : null;
+                    if (countColumn != null && hhTable.getColumnPosition(countColumn) > 0
+                            && outsideWritten != (int) hhTable.getValueAt(i, countColumn)) {
+                        logger.error("Outside-region worker tags were not preserved for household " + hhID + ".");
+                        throw new IllegalStateException("Outside-region worker count does not match person output.");
                     }
                 }  //else go to the next pattern type
             }

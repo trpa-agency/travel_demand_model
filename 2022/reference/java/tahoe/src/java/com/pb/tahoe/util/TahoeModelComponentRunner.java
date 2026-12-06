@@ -22,6 +22,7 @@ import com.pb.tahoe.stops.JointStops;
 import com.pb.tahoe.stops.NonMandatoryStops;
 import com.pb.tahoe.stops.AtWorkStops;
 import com.pb.tahoe.daily_activity_pattern.DAPModel;
+import com.pb.tahoe.out_of_region_worker.OutOfRegionWorkerModel;
 
 import java.util.ResourceBundle;
 import java.util.HashMap;
@@ -84,7 +85,8 @@ public class TahoeModelComponentRunner {
     private enum TahoeModelComponent {
         Synpop(TahoeModelLevel.Resident,false,false,false,false,false,"Runs the resident synthetic population model."),
         AutoOwnership(TahoeModelLevel.Resident,Synpop,false,false,false,false,false,"Runs the resident auto ownership population model."),
-        DailyActivityPattern(TahoeModelLevel.Resident,AutoOwnership,false,false,false,false,false,"Runs the resident daily activity model."),
+        OutOfRegionWorker(TahoeModelLevel.Resident,AutoOwnership,false,false,false,false,false,"Tags resident workers without a regional work location."),
+        DailyActivityPattern(TahoeModelLevel.Resident,OutOfRegionWorker,false,false,false,false,false,"Runs the resident daily activity model."),
         MandatoryDTM(TahoeModelLevel.Resident,DailyActivityPattern,true,false,true,false,false,"Runs the resident mandatory DTM model."),
         JointTourGeneration(TahoeModelLevel.Resident,MandatoryDTM,true,false,true,false,false,"Runs the resident joint tour generation model."),
         JointDTM(TahoeModelLevel.Resident,JointTourGeneration,true,false,true,false,false,"Runs the resident joint DTM model."),
@@ -246,6 +248,12 @@ public class TahoeModelComponentRunner {
         ao.writeAutoOwnershipResults();
         logger.info("Auto Ownership Module completed");
         deleteFilesFromProperties("synthetic.household.file");
+    }
+
+    private void runOutOfRegionWorker() {
+        logger.info("Running the Out of region worker model ...");
+        SeededRandom.setSeed(2002);
+        new OutOfRegionWorkerModel(rb).runModel();
     }
 
     private void runDailyActivityPattern() {
