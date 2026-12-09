@@ -5,6 +5,7 @@ import com.pb.common.util.SeededRandom;
 import com.pb.tahoe.util.HouseholdArrayManager;
 import com.pb.tahoe.util.ZonalDataManager;
 import com.pb.tahoe.util.TripSynthesizer;
+import com.pb.tahoe.util.ModelRandomSeed;
 
 import java.util.ResourceBundle;
 
@@ -18,6 +19,7 @@ public class ExternalWorkerModelRunner {
 
     static ResourceBundle rb = ResourceUtil.getResourceBundle("tahoe");
     static Logger logger = Logger.getLogger(ExternalWorkerModelRunner.class);
+    private static final int RANDOM_SEED = ModelRandomSeed.initialize(rb);
 
     static boolean debug = false;
 
@@ -31,7 +33,7 @@ public class ExternalWorkerModelRunner {
         ham.createBigHHArrayFromDiskObject("_afterAtWorkStops.doa");
 
         logger.info("Synthesizing external worker population");
-        SeededRandom.setSeed(2002);
+        SeededRandom.setSeed(RANDOM_SEED);
         ExternalWorkerSynthesizer ews = new ExternalWorkerSynthesizer(ham);
         ExternalWorkerArrayManager ewam = ExternalWorkerArrayManager.getInstance();
         ewam.createExternalWorkerArray(ews.buildExternalWorkersPop());
@@ -40,7 +42,7 @@ public class ExternalWorkerModelRunner {
         //run external worker ot model
         //first time around to set things up
         logger.info("Starting external worker ot model");
-        SeededRandom.setSeed(2002);
+        SeededRandom.setSeed(RANDOM_SEED);
         ExternalWorkersOT otModel = new ExternalWorkersOT(debug);
         otModel.runExternalWorkerOCModel(ewam);
 
@@ -51,12 +53,12 @@ public class ExternalWorkerModelRunner {
         while (maxIterations > externalWorkerShadowPriceIteration &&
                 zdm.checkExternalWorkerShadowPriceNecessity((float) ResourceUtil.getDoubleProperty(rb,"external.worker.shadow.price.epsilon"))) {
             logger.info("External worker shadow price iteration # " + (externalWorkerShadowPriceIteration + 1));
-            SeededRandom.setSeed(2002);
+            SeededRandom.setSeed(RANDOM_SEED);
             zdm.clearExternalWorkTours();
             otModel.runExternalWorkerOCModel(ewam);
             externalWorkerShadowPriceIteration++;
         }
-        SeededRandom.setSeed(2002);
+        SeededRandom.setSeed(RANDOM_SEED);
         otModel.runExternalWorkerTODModel(ewam);
         ewam.writeExternalWorkerData("external.worker.ot.results.file");
 

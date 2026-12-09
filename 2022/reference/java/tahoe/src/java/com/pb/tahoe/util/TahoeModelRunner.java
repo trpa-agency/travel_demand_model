@@ -39,6 +39,7 @@ import java.util.HashMap;
 public class TahoeModelRunner {
     static ResourceBundle rb = ResourceUtil.getResourceBundle("tahoe");
     static Logger logger = Logger.getLogger(TahoeModelRunner.class);
+    private static final int RANDOM_SEED = ModelRandomSeed.initialize(rb);
 
     static boolean debug = false;
 
@@ -64,7 +65,7 @@ public class TahoeModelRunner {
 //        //Chooses the number of cars each HH owns and appends to the SynPopH file
 //        //New file is called SynPopPlusAutoOwnership
 //        logger.info("Starting Auto Ownership Module ...");
-//        SeededRandom.setSeed(2002);
+//        SeededRandom.setSeed(RANDOM_SEED);
 //        AutoOwnership ao = new AutoOwnership(rb);
 //        ao.runAutoOwnership();
 //        ao.writeAutoOwnershipResults();
@@ -74,7 +75,7 @@ public class TahoeModelRunner {
 //        //New file is called SynPopAOPlusDAP
 //        //This will also write out the SynPopP file.
 //        logger.info("Choosing Daily Activity Patterns ...");
-//        SeededRandom.setSeed(2002);
+//        SeededRandom.setSeed(RANDOM_SEED);
 //        DAPTest.runPatternModelForAllPersonTypes(rb);
 //        logger.info("Daily Activity Patterns chosen");
 //
@@ -90,7 +91,7 @@ public class TahoeModelRunner {
 //
 //        //Runs the Mandatory Destination, Time-Of-Day and Mode Choice models
 //        logger.info( "Running Destination, Time of Day and Mode Choice for Mandatory Tours...");
-//        SeededRandom.setSeed(2002);
+//        SeededRandom.setSeed(RANDOM_SEED);
 //        DTMModel mandatoryDTM = new MandatoryDTM(rb);
 //        mandatoryDTM.doWork(ham);
 //        mandatoryDTM.printTimes(TourType.MANDATORY_CATEGORY);
@@ -101,7 +102,7 @@ public class TahoeModelRunner {
 //        while ((zdm.checkShadowPriceNecessity(Float.valueOf(ResourceUtil.getProperty(rb,"shadow.price.epsilon")))) &&
 //                (shadowPriceIteration < ResourceUtil.getIntegerProperty(rb, "max.shadow.price.iterations"))) {
 //            logger.info("Shadow price iteration # " + (shadowPriceIteration + 1) + " for Mandatory DTM...");
-//            SeededRandom.setSeed(2002);
+//            SeededRandom.setSeed(RANDOM_SEED);
 //            ZonalDataManager.clearZonalWorkTrips();
 //            mandatoryDTM.doWork(ham);
 //            mandatoryDTM.printTimes(TourType.MANDATORY_CATEGORY);
@@ -117,7 +118,7 @@ public class TahoeModelRunner {
 //
 //        //Runs the Joint Tour Generation Models
 //        logger.info("Running the Joint Tour Generation Model ...");
-//        SeededRandom.setSeed(2002);
+//        SeededRandom.setSeed(RANDOM_SEED);
 //        JointToursModel jtm = new JointToursModel(rb ,ham.getHouseholds());
 //        jtm.runFrequencyModel();
 //        jtm.runCompositionModel();
@@ -130,7 +131,7 @@ public class TahoeModelRunner {
 //        //Runs the Joint Destination, Time-Of-Day and Mode Choice models
 //        logger.info( "Running Destination Choice for Joint Tours...");
 //        ZonalDataManager.clearStaticLogsumMatrices();
-//        SeededRandom.setSeed(2002);
+//        SeededRandom.setSeed(RANDOM_SEED);
 //        DTMModel jointDTM = new JointDTM(rb);
 //        jointDTM.doWork(ham);
 //        jointDTM.printTimes(TourType.JOINT_CATEGORY);
@@ -144,7 +145,7 @@ public class TahoeModelRunner {
 //        //Runs the Individual Non-mandatory Tour Generation Models
 //        logger.info("Running the Individual Non-Mandatory Tour Generation Models...");
 //        ZonalDataManager.clearStaticLogsumMatrices();
-//        SeededRandom.setSeed(2002);
+//        SeededRandom.setSeed(RANDOM_SEED);
 //        IndividualNonMandatoryToursModel indiv = new IndividualNonMandatoryToursModel(rb ,ham.getHouseholds());
 //        indiv.runMaintenanceFrequency();
 //        indiv.runMaintenanceAllocation();
@@ -161,7 +162,7 @@ public class TahoeModelRunner {
 //        //Runs the Non-mandatory Destination, Time-Of-Day and Mode Choice models
 //        logger.info( "Running Destination, Time of Day and Mode Choice for Individual Non-mandatory Tours");
 //        ZonalDataManager.clearStaticLogsumMatrices();
-//        SeededRandom.setSeed(2002);
+//        SeededRandom.setSeed(RANDOM_SEED);
 //        DTMModel nonMandDTM = new NonMandatoryDTM(rb);
 //        nonMandDTM.doWork(ham);
 //        nonMandDTM.printTimes(TourType.NON_MANDATORY_CATEGORY);
@@ -176,7 +177,7 @@ public class TahoeModelRunner {
 //        //Runs the At-work Destination, Time-Of-Day and Mode Choice models
 //        logger.info( "Running Destination, Time of Day and Mode Choice for At-Work Tours");
 //        ZonalDataManager.clearStaticLogsumMatrices();
-//        SeededRandom.setSeed(2002);
+//        SeededRandom.setSeed(RANDOM_SEED);
 //        DTMModel atWorkDTM = new AtWorkDTM(rb);
 //        atWorkDTM.doWork(ham);
 //        atWorkDTM.printTimes(TourType.AT_WORK_CATEGORY);
@@ -192,7 +193,7 @@ public class TahoeModelRunner {
 //        }
 //
 //        logger.info( "Running Stop Frequency, Location and Mode Choice for Mandatory Tours");
-//        SeededRandom.setSeed(2002);
+//        SeededRandom.setSeed(RANDOM_SEED);
 //        MandatoryStops manStops = new MandatoryStops(rb, ham);
 //        manStops.doSfcSlcWork();
 //        manStops.doSmcWork();
@@ -204,7 +205,7 @@ public class TahoeModelRunner {
 //
 //
 //        logger.info( "Running Stop Frequency, Location and Mode Choice for Joint Tours");
-//        SeededRandom.setSeed(2002);
+//        SeededRandom.setSeed(RANDOM_SEED);
 //        JointStops jointStops = new JointStops(rb, ham);
 //        jointStops.doSfcSlcWork();
 //        jointStops.doSmcWork();
@@ -216,7 +217,7 @@ public class TahoeModelRunner {
 //
 //
 //        logger.info( "Running Stop Frequency, Location and Mode Choice for Individual Non-Mandatory Tours");
-//        SeededRandom.setSeed(2002);
+//        SeededRandom.setSeed(RANDOM_SEED);
 //        NonMandatoryStops nonManStops = new NonMandatoryStops(rb, ham);
 //        nonManStops.doSfcSlcWork();
 //        nonManStops.doSmcWork();
@@ -228,7 +229,7 @@ public class TahoeModelRunner {
 //
 //
 //        logger.info( "Running Stop Frequency, Location and Mode Choice for AtWork Tours");
-//        SeededRandom.setSeed(2002);
+//        SeededRandom.setSeed(RANDOM_SEED);
 //        AtWorkStops atWorkStops = new AtWorkStops(rb, ham);
 //        atWorkStops.doSfcSlcWork();
 //        atWorkStops.doSmcWork();
@@ -250,7 +251,7 @@ public class TahoeModelRunner {
         /************************************************************************************************/
         //External worker model
         logger.info("Synthesizing external worker population");
-        SeededRandom.setSeed(2002);
+        SeededRandom.setSeed(RANDOM_SEED);
         ExternalWorkerSynthesizer ews = new ExternalWorkerSynthesizer(ham);
         ExternalWorkerArrayManager ewam = ExternalWorkerArrayManager.getInstance();
         ewam.createExternalWorkerArray(ews.buildExternalWorkersPop());
@@ -259,7 +260,7 @@ public class TahoeModelRunner {
         //run external worker ot model
         //first time around to set things up
         logger.info("Starting external worker ot model");
-        SeededRandom.setSeed(2002);
+        SeededRandom.setSeed(RANDOM_SEED);
         ExternalWorkersOT otModel = new ExternalWorkersOT(debug);
         otModel.runExternalWorkerOCModel(ewam);
 
@@ -270,12 +271,12 @@ public class TahoeModelRunner {
         while (maxIterations > externalWorkerShadowPriceIteration &&
                 zdm.checkExternalWorkerShadowPriceNecessity((float) ResourceUtil.getDoubleProperty(rb,"external.worker.shadow.price.epsilon"))) {
             logger.info("External worker shadow price iteration # " + (externalWorkerShadowPriceIteration + 1));
-            SeededRandom.setSeed(2002);
+            SeededRandom.setSeed(RANDOM_SEED);
             zdm.clearExternalWorkTours();
             otModel.runExternalWorkerOCModel(ewam);
             externalWorkerShadowPriceIteration++;
         }
-        //SeededRandom.setSeed(2002);
+        //SeededRandom.setSeed(RANDOM_SEED);
         otModel.runExternalWorkerTODModel(ewam);
         ewam.writeExternalWorkerData("external.worker.ot.results.file");
         /************************************************************************************************/
@@ -287,7 +288,7 @@ public class TahoeModelRunner {
         PartyArrayManager pam = PartyArrayManager.getInstance();
         ZonalDataManager.clearStaticLogsumMatrices();
         //Set the random seed so that population is reproducable
-        SeededRandom.setSeed(2002);
+        SeededRandom.setSeed(RANDOM_SEED);
         logger.info("Generating overnight visitor units to fill.");
         HashMap<Integer,HashMap<StayType,Integer>> unitsToFill =
                 OvernightVisitorUnitsToFill.generateUnitsToFill("overnight.visitor.occupancy.data.file");
@@ -295,12 +296,12 @@ public class TahoeModelRunner {
         OvernightVisitorSynpop ovsPop = new OvernightVisitorSynpop(unitsToFill, debug);
         pam.createPartyArray(ovsPop.buildOvernightVisitorSynPop());
         //run pattern model
-        SeededRandom.setSeed(2002);
+        SeededRandom.setSeed(RANDOM_SEED);
         VisitorPatternModel ovpm = new VisitorPatternModel(VisitorType.OVERNIGHT, debug);
         ovpm.runVisitorPatternModel(pam);
 
         //generate day visitor synthetic population
-        SeededRandom.setSeed(2002);
+        SeededRandom.setSeed(RANDOM_SEED);
         logger.info("Building day visitor synthetic population.");
         DayVisitorSynpop dvsPop = new DayVisitorSynpop(pam.partyCount,debug);
         dvsPop.generateSynpop();
@@ -308,7 +309,7 @@ public class TahoeModelRunner {
         pam.createPartyArray(dvsPop.getNonThruSynpop());
         pam.writePartyData("day.visitor.synpop.results.file");
         //run pattern model
-        SeededRandom.setSeed(2002);
+        SeededRandom.setSeed(RANDOM_SEED);
         VisitorPatternModel dvpm = new VisitorPatternModel(VisitorType.DAY, debug);
         dvpm.runVisitorPatternModel(pam);
 
@@ -316,14 +317,14 @@ public class TahoeModelRunner {
         pam.createPartyArray(PartyArrayManager.mergeVisitorPopulations("overnight.pattern.results.file","day.pattern.results.file"));
 
         //Run dtm model
-        SeededRandom.setSeed(2002);
+        SeededRandom.setSeed(RANDOM_SEED);
         VisitorDTM ovdtm = new VisitorDTM(rb);
         ovdtm.doWork(pam);
         ovdtm.printTimes();
 
         //Run stops model
         //pam.createPartyArray("overnight.synpop.dtm.results.file");
-        SeededRandom.setSeed(2002);
+        SeededRandom.setSeed(RANDOM_SEED);
         VisitorStopsModel ovsm = new VisitorStopsModel(rb);
         ovsm.doWork(pam);
         ovsm.printTimes();
@@ -332,7 +333,7 @@ public class TahoeModelRunner {
         pam.setAllModelsNotDone();
         pam.createPartyArray(dvsPop.getThruSynpop());
         pam.writePartyData("visitor.synpop.results.file");
-        SeededRandom.setSeed(2002);
+        SeededRandom.setSeed(RANDOM_SEED);
         DayVisitorThruDT dvtpdt = new DayVisitorThruDT();
         dvtpdt.doWork(pam);
 
