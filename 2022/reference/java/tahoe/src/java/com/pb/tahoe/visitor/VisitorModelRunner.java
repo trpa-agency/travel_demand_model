@@ -5,6 +5,7 @@ import com.pb.common.util.SeededRandom;
 import com.pb.tahoe.visitor.structures.StayType;
 import com.pb.tahoe.visitor.structures.VisitorType;
 import com.pb.tahoe.util.TripSynthesizer;
+import com.pb.tahoe.util.ModelRandomSeed;
 
 import java.util.ResourceBundle;
 import java.util.HashMap;
@@ -19,6 +20,7 @@ public class VisitorModelRunner {
 
     static ResourceBundle rb = ResourceUtil.getResourceBundle("tahoe");
     static Logger logger = Logger.getLogger(VisitorModelRunner.class);
+    private static final int RANDOM_SEED = ModelRandomSeed.initialize(rb);
 
     //debug mode
     static boolean debug = false;
@@ -35,7 +37,7 @@ public class VisitorModelRunner {
 //            percentsToFill.put(st,0.005f);
 //        }
         //Set the random seed so that population is reproducable
-        SeededRandom.setSeed(2002);
+        SeededRandom.setSeed(RANDOM_SEED);
         logger.info("Generating overnight visitor units to fill.");
         //HashMap<Integer,HashMap<StayType,Integer>> unitsToFill = OvernightVisitorUnitsToFill.generateUnitsToFill(percentsToFill);
         HashMap<Integer,HashMap<StayType,Integer>> unitsToFill =
@@ -44,12 +46,12 @@ public class VisitorModelRunner {
         OvernightVisitorSynpop ovsPop = new OvernightVisitorSynpop(unitsToFill, debug);
         pam.createPartyArray(ovsPop.buildOvernightVisitorSynPop());
         //run pattern model
-        SeededRandom.setSeed(2002);
+        SeededRandom.setSeed(RANDOM_SEED);
         VisitorPatternModel ovpm = new VisitorPatternModel(VisitorType.OVERNIGHT, debug);
         ovpm.runVisitorPatternModel(pam);
 
         //generate day visitor synthetic population
-        SeededRandom.setSeed(2002);
+        SeededRandom.setSeed(RANDOM_SEED);
         logger.info("Building day visitor synthetic population.");
         DayVisitorSynpop dvsPop = new DayVisitorSynpop(pam.partyCount,debug);
         dvsPop.generateSynpop();
@@ -57,7 +59,7 @@ public class VisitorModelRunner {
         pam.createPartyArray(dvsPop.getNonThruSynpop());
         pam.writePartyData("day.visitor.synpop.results.file");
         //run pattern model
-        SeededRandom.setSeed(2002);
+        SeededRandom.setSeed(RANDOM_SEED);
         VisitorPatternModel dvpm = new VisitorPatternModel(VisitorType.DAY, debug);
         dvpm.runVisitorPatternModel(pam);
 
@@ -65,14 +67,14 @@ public class VisitorModelRunner {
         pam.createPartyArray(PartyArrayManager.mergeVisitorPopulations("overnight.pattern.results.file","day.pattern.results.file"));
 
         //Run dtm model
-        SeededRandom.setSeed(2002);
+        SeededRandom.setSeed(RANDOM_SEED);
         VisitorDTM ovdtm = new VisitorDTM(rb);
         ovdtm.doWork(pam);
         ovdtm.printTimes();
 
         //Run stops model
         //pam.createPartyArray("overnight.synpop.dtm.results.file");
-        SeededRandom.setSeed(2002);
+        SeededRandom.setSeed(RANDOM_SEED);
         VisitorStopsModel ovsm = new VisitorStopsModel(rb);
         ovsm.doWork(pam);
         ovsm.printTimes();
@@ -81,7 +83,7 @@ public class VisitorModelRunner {
         pam.setAllModelsNotDone();
         pam.createPartyArray(dvsPop.getThruSynpop());
         pam.writePartyData("visitor.synpop.results.file");
-        SeededRandom.setSeed(2002);
+        SeededRandom.setSeed(RANDOM_SEED);
         DayVisitorThruDT dvtpdt = new DayVisitorThruDT();
         dvtpdt.doWork(pam);
 

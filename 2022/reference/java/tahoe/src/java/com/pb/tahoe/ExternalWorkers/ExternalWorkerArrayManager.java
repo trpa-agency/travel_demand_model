@@ -91,9 +91,9 @@ public class ExternalWorkerArrayManager {
         String[] headings = {EXTERNAL_WORKER_ID_FIELD,EXTERNAL_WORKER_WORK_TAZ_FIELD};
 
         //Check to see if the non-base data has been created
-        boolean homeTazDone = workers[1].getHomeTaz() > 0;
-        boolean skimOutDone = workers[1].getSkimPeriodOut() > 0;
-        boolean skimInDone = workers[1].getSkimPeriodIn() > 0;
+        boolean homeTazDone = externalWorkersCount > 0 && workers[1].getHomeTaz() > 0;
+        boolean skimOutDone = externalWorkersCount > 0 && workers[1].getSkimPeriodOut() > 0;
+        boolean skimInDone = externalWorkersCount > 0 && workers[1].getSkimPeriodIn() > 0;
 
         float[][] baseData = new float[externalWorkersCount][headings.length];
         float[] homeTazData = new float[externalWorkersCount];
@@ -112,7 +112,7 @@ public class ExternalWorkerArrayManager {
                 skimInData[i] = ew.getSkimPeriodIn();
         }
 
-        TableDataSet workerData = TableDataSet.create(baseData,headings);
+        TableDataSet workerData = ExternalWorkerSynthesizer.createWorkerTable(baseData,headings);
         if (homeTazDone)
             workerData.appendColumn(homeTazData,EXTERNAL_WORKER_HOME_TAZ_FIELD);
         if (skimOutDone)

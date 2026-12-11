@@ -636,8 +636,8 @@ public class TripSynthesizer {
             addTrip(getSkimClassName('o',tourType, mode,skimIn,"OV_"),j,i);
             if (buildTripFile) {
                 tripFileText.append(tripCount++).append(",").append(tripBase).append("ji").append(",").
-                        append(i).append(",").
                         append(j).append(",").
+                        append(i).append(",").
                         append(TODDataManager.getTodEndHour(t.getTimeOfDayAlt())).append(",").
                         append(skimIn).append(",").
                         append(getLongModeName(getModeName(mode,'o'))).append("\n");

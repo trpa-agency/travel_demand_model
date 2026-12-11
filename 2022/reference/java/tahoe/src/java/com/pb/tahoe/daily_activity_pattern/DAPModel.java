@@ -21,7 +21,7 @@ import com.pb.common.calculator.UtilityExpressionCalculator;
 import com.pb.common.datafile.TableDataSet;
 import com.pb.common.model.ConcreteAlternative;
 import com.pb.common.model.LogitModel;
-import com.pb.tahoe.structures.Household;
+import com.pb.tahoe.out_of_region_worker.OutOfRegionWorkerModel;
 import com.pb.tahoe.util.DataWriter;
 import org.apache.log4j.Logger;
 
@@ -76,7 +76,7 @@ public class DAPModel {
         logger.debug("Control File: " + controlFile);
 
         // create a new UEC to get utilties for this logit model
-        UtilityExpressionCalculator uec = new UtilityExpressionCalculator ( new File(controlFile), MODEL_SHEET, DATA_SHEET, tahoeResources, Household.class );
+        UtilityExpressionCalculator uec = new UtilityExpressionCalculator ( new File(controlFile), MODEL_SHEET, DATA_SHEET, tahoeResources, DAPDecisionMakingUnit.class );
         int numberOfAlternatives = uec.getNumberOfAlternatives();
         String[] alternativeNames = uec.getAlternativeNames();
 
@@ -119,6 +119,17 @@ public class DAPModel {
         //define 2-d array which will hold results of linked attributes
         //which need to be appended to hhTable for use in next mode
         float[][] patternResults = new float[numberOfAlternatives][hhTable.getRowCount()];
+        // Preserve tag counts by chosen pattern when household counts are expanded into persons.
+        float[][] outsidePatternResults = new float[numberOfAlternatives][hhTable.getRowCount()];
+        String outsideCountColumn = OutOfRegionWorkerModel.workerCountColumn(personType);
+        boolean workerType = outsideCountColumn != null;
+        if (workerType && hhTable.getColumnPosition(outsideCountColumn) < 1
+                && tahoeResources.containsKey(OutOfRegionWorkerModel.SHARE_PROPERTY)
+                && OutOfRegionWorkerModel.readShare(tahoeResources) > 0) {
+            logger.error("Run OutOfRegionWorker before daily pattern choice for " + personType + " workers.");
+            throw new IllegalStateException("Missing pre-DAP out-of-region worker tags.");
+        }
+        DAPDecisionMakingUnit dmu = new DAPDecisionMakingUnit();
 
         // loop over all households in the hh table
          int hh_id;
@@ -136,28 +147,46 @@ public class DAPModel {
 
                 index.setZoneIndex( hh_taz_id );
                 index.setHHIndex( hh_id );
-                Arrays.fill(sample, 1);
-                double[] utilities = uec.solve( index, new Object(), sample );
-                //set utility for each alternative
-                for(int a=0; a < numberOfAlternatives; a++){
-                    root.getAlternative(a).setAvailability( sample[a+1] == 1 );
-                    if (sample[a+1] == 1)
-                        root.getAlternative(a).setAvailability( (utilities[a] > -99.0) );
-                    root.getAlternative(a).setUtility(utilities[a]);
+                int persons = (int) hhTable.getValueAt(i + 1, columnName);
+                int outsideCount = 0;
+                if (workerType && hhTable.getColumnPosition(outsideCountColumn) > 0) {
+                    float count = hhTable.getValueAt(i + 1, outsideCountColumn);
+                    if (Float.isNaN(count) || count < 0 || count > persons || count != Math.floor(count)) {
+                        logger.error("Invalid " + outsideCountColumn + " for household " + hh_id + ": " + count);
+                        throw new IllegalArgumentException("Invalid out-of-region worker count.");
+                    }
+                    outsideCount = (int) count;
                 }
-                 // set availabilities
-                root.computeAvailabilities();
-
-                root.getUtility();
-                root.calculateProbabilities();
-
                 //loop over number of specified person type in household
-                for (int m=0; m < (int)hhTable.getValueAt( i+1, columnName ); m++){
+                for (int m=0; m < persons; m++){
+                    boolean outside = m < outsideCount;
+                    if (m == 0 || m == outsideCount) {
+                        dmu.setOutsideRegionWorker(outside);
+                        Arrays.fill(sample, 1);
+                        double[] utilities = uec.solve(index, dmu, sample);
+                        int available = 0;
+                        for (int a = 0; a < numberOfAlternatives; a++) {
+                            boolean allowed = sample[a + 1] == 1 && utilities[a] > -99.0
+                                    && (!outside || !isWorkPattern(alternativeNames[a]));
+                            root.getAlternative(a).setAvailability(allowed);
+                            root.getAlternative(a).setUtility(utilities[a]);
+                            if (allowed) available++;
+                        }
+                        if (available == 0) {
+                            logger.error("No daily patterns available for household " + hh_id
+                                    + ", person type " + personType + ", outside_region_worker=" + outside + ".");
+                            throw new IllegalStateException("No daily activity patterns available.");
+                        }
+                        root.computeAvailabilities();
+                        root.getUtility();
+                        root.calculateProbabilities();
+                    }
                     ConcreteAlternative chosen = (ConcreteAlternative) root.chooseElementalAlternative();
                     String chosenAltName= chosen.getName();
                     for (int n = 0; n < alternativeNames.length; n++) {
                         if (chosenAltName.equals(alternativeNames[n])) {
                            patternResults[n][i] ++;
+                           if (outside) outsidePatternResults[n][i]++;
                            break;
                         }
                     }
@@ -167,6 +196,10 @@ public class DAPModel {
 
         for(int rc=0; rc < numberOfAlternatives; rc++){
             hhTable.appendColumn(patternResults[rc], alternativeNames[rc]+"_"+personType);
+            if (workerType) {
+                hhTable.appendColumn(outsidePatternResults[rc],
+                        OutOfRegionWorkerModel.patternCountColumn(alternativeNames[rc] + "_" + personType));
+            }
         }
         
 
@@ -178,5 +211,8 @@ public class DAPModel {
         writer.writeDAPFile(hhTable);
     }
 
+    static boolean isWorkPattern(String name) {
+        return "work_1".equals(name) || "work_2".equals(name) || "school_work".equals(name);
+    }
 
 }
